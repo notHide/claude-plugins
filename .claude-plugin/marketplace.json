@@ -13,7 +13,7 @@
     {
       "name": "less-slop",
       "source": "./plugins/less-slop",
-      "description": "Appends plain-writing rules (prompt.md) to the system prompt of every session"
+      "description": "Adds plain-writing rules (prompt.md) to the context of every session"
     }
   ]
 }
