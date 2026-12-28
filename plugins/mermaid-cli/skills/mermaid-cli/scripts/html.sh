@@ -79,7 +79,7 @@ sources.forEach((source, i) => {
   if (/<(?!br\s*\/?>)[a-z\/!?]/i.test(source))
     fail(`第 ${i + 1} 张图: 源码中的 < 须写为 &lt;，仅 <br> 可直接使用`);
   if (/\bfa[a-z]*:fa-/.test(source))
-    fail(`第 ${i + 1} 张图: 网页渲染不支持 Font Awesome 图标，请移除图标或改用 render.sh`);
+    fail(`第 ${i + 1} 张图: 网页渲染不支持 Font Awesome 图标，请移除图标`);
 });
 const end = html.lastIndexOf("</body>");
 if (end < 0) fail("HTML 缺少 </body>");

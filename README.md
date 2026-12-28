@@ -6,7 +6,7 @@ notHide's Claude Code plugins, published as one marketplace. Each plugin lives i
 | --- | --- |
 | [usage-line](plugins/usage-line) | A row under the prompt: model, effort, context fill against the autocompact threshold, and the 5-hour and weekly limits with their reset countdowns |
 | [less-slop](plugins/less-slop) | Adds the rules in its `prompt.md` to the context of every session (`SessionStart` hook) and every subagent (`SubagentStart` hook, needs `jq`). It does not use `prompt.compose`, which the built-in sec-default mod skips on machines with managed settings. Edit `prompt.md` to change the rules |
-| [mermaid-cli](plugins/mermaid-cli) | Renders Mermaid diagrams as SVG, PNG or PDF with the global mmdc command, or live in HTML reports that keep the Mermaid source |
+| [mermaid-cli](plugins/mermaid-cli) | Writes Mermaid source and checks its syntax, renders it live in HTML reports, and exports SVG, PNG or PDF with the global mmdc command only on request |
 
 ## Install
 
@@ -44,11 +44,25 @@ Then run `/reload-plugins` in an open session.
 
 The installed skill is `mermaid-cli:mermaid-cli`. Claude Code uses it by default for every diagram type Mermaid CLI supports. It skips the skill only when you explicitly ask it to.
 
+What it produces depends on the request:
+
+- By default, only Mermaid source. `check.sh` checks the syntax without rendering or writing a file.
+- For HTML reports, Mermaid source in the page, rendered in the browser.
+- SVG, PNG or PDF files only when you explicitly ask for an export.
+
 Install Node.js, then install the global `mmdc` command with `npm install -g @mermaid-js/mermaid-cli@12.2.0`.
 
-The script reads `{"layout":"elk","look":"neo","theme":"redux-color"}` from `config.json`. Only `mindmap` uses `tidy-tree` for the layout. It keeps `neo` and `redux-color`.
+`html.sh` and `render.sh` read `{"layout":"elk","look":"neo","theme":"redux-color"}` from `config.json`. Only `mindmap` uses `tidy-tree` for the layout. It keeps `neo` and `redux-color`.
 
-Run this from the repository root with both filenames unused.
+Run these from the repository root. To check a `.mmd` file, every `mermaid` block in a Markdown file, or standard input (`-`):
+
+```sh
+plugins/mermaid-cli/skills/mermaid-cli/scripts/check.sh notes.md
+```
+
+It exits with 1 for a syntax error and 3 if it cannot check, for example because `mmdc` is missing or the diagram is ZenUML.
+
+To export a file, with both filenames unused:
 
 ```sh
 printf '%s\n' 'flowchart LR' '  A[Request] --> B[Response]' > example.mmd

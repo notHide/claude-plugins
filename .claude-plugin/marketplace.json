@@ -18,7 +18,7 @@
     {
       "name": "mermaid-cli",
       "source": "./plugins/mermaid-cli",
-      "description": "Renders Mermaid diagrams as SVG, PNG or PDF with the global mmdc command, or live in HTML reports that keep the Mermaid source"
+      "description": "Writes Mermaid source and checks its syntax, renders it live in HTML reports, and exports SVG, PNG or PDF with the global mmdc command only on request"
     }
   ]
 }
