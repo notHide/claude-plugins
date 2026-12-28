@@ -6,7 +6,7 @@ notHide's Claude Code plugins, published as one marketplace. Each plugin lives i
 | --- | --- |
 | [usage-line](plugins/usage-line) | A row under the prompt: model, effort, context fill against the autocompact threshold, and the 5-hour and weekly limits with their reset countdowns |
 | [less-slop](plugins/less-slop) | Adds the rules in its `prompt.md` to the context of every session (`SessionStart` hook) and every subagent (`SubagentStart` hook, needs `jq`). It does not use `prompt.compose`, which the built-in sec-default mod skips on machines with managed settings. Edit `prompt.md` to change the rules |
-| [mermaid-cli](plugins/mermaid-cli) | Renders Mermaid diagrams as SVG, PNG or PDF with the global mmdc command |
+| [mermaid-cli](plugins/mermaid-cli) | Renders Mermaid diagrams as SVG, PNG or PDF with the global mmdc command, or live in HTML reports that keep the Mermaid source |
 
 ## Install
 
@@ -54,6 +54,14 @@ Run this from the repository root with both filenames unused.
 printf '%s\n' 'flowchart LR' '  A[Request] --> B[Response]' > example.mmd
 plugins/mermaid-cli/skills/mermaid-cli/scripts/render.sh example.mmd example.svg
 ```
+
+For HTML reports, write each diagram as Mermaid source in `<pre class="mermaid">` and run `html.sh` on the file:
+
+```sh
+plugins/mermaid-cli/skills/mermaid-cli/scripts/html.sh report.html
+```
+
+It adds a script that renders the diagrams in the browser with Mermaid JS from jsDelivr, using the same `config.json` and the Mermaid version that `mmdc` uses. It changes the file only if every diagram renders. Viewing the report needs network access. ZenUML and Font Awesome icons work only with `render.sh`.
 
 ## Develop
 

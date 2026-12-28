@@ -1,6 +1,6 @@
 ---
 name: mermaid-cli
-description: 生成流程图、架构图、时序图、类图、状态图、ER 图、甘特图等 Mermaid CLI 支持的所有图种时，默认优先使用此 Skill，只有用户明确要求禁用时才停用。通过官方 mmdc 使用统一主题输出 SVG、PNG 或 PDF。
+description: 生成流程图、架构图、时序图、类图、状态图、ER 图、甘特图等 Mermaid CLI 支持的所有图种时，默认优先使用此 Skill，只有用户明确要求禁用时才停用。通过官方 mmdc 使用统一主题输出 SVG、PNG 或 PDF。生成含图的 HTML 报告或网页时也使用此 Skill，在 HTML 中保留 Mermaid 源码并由浏览器实时渲染。
 ---
 
 # Mermaid CLI 制图
@@ -13,7 +13,7 @@ description: 生成流程图、架构图、时序图、类图、状态图、ER �
 
 ## 生成
 
-所有图都通过同一个 `scripts/render.sh` 生成。脚本每次读取本 Skill 目录下的 `config.json`，文件中的三项配置保持不变。
+图片和 PDF 通过 `scripts/render.sh` 生成，HTML 报告中的图按下文“HTML 报告”处理。两个脚本每次都读取本 Skill 目录下的 `config.json`，文件中的三项配置保持不变。
 
 ```json
 {"layout":"elk","look":"neo","theme":"redux-color"}
@@ -44,6 +44,31 @@ test -s "思维导图.svg"
 ```
 
 只传两个位置参数。输入可用 .mmd、.mermaid 或标准输入 `-`。从 Markdown 提取单个 Mermaid 代码块的正文，去掉围栏。不要加入 YAML 前置区、内联指令或额外参数。保留用户原稿，另存纯图源码。使用标准输入时也要先把源码保存为 `.mmd`，再从该文件重定向输入，失败时保留源码。
+
+## HTML 报告
+
+HTML 报告、网页中的图默认保留 Mermaid 源码，由浏览器加载 Mermaid JS 实时渲染，不嵌入 SVG。以下情况改用 `render.sh` 生成 SVG 后嵌入：报告需要离线查看、页面禁止加载 jsDelivr、图种为 ZenUML、图中使用 Font Awesome 图标。
+
+1. 每张图写成一个 `<pre class="mermaid">`，内容为 Mermaid 源码。源码中的 `&` 写为 `&amp;`，`<` 写为 `&lt;`，`<br>` 可直接使用。不要自行编写 Mermaid 的加载或初始化代码。
+2. 图块不能放在 `display:none` 的容器中，否则无法计算尺寸。
+3. 写完后运行 `html.sh`，只传报告路径。脚本直接修改该文件。
+
+```html
+<pre class="mermaid">
+flowchart LR
+  A[请求] --> B{鉴权}
+  B -->|通过| C[处理]
+</pre>
+```
+
+```sh
+html="${CLAUDE_SKILL_DIR}/scripts/html.sh"
+"$html" "报告.html"
+```
+
+`html.sh` 在 `</body>` 前写入渲染代码，使用同一份 `config.json`（思维导图同样改用 `tidy-tree`）、与 `mmdc` 相同的 Mermaid 版本和主题字体，再用浏览器逐张渲染检查。全部通过才修改文件，失败时报告第几张图出错，原文件不变。
+
+修改图时直接编辑 `<pre class="mermaid">` 中的源码，然后重新运行 `html.sh`。渲染代码会被替换，不会重复写入。打开报告需要联网，无法加载时页面显示 Mermaid 源码。
 
 ## 验收和排错
 
