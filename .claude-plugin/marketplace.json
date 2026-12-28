@@ -14,6 +14,11 @@
       "name": "less-slop",
       "source": "./plugins/less-slop",
       "description": "Adds plain-writing rules (prompt.md) to the context of every session"
+    },
+    {
+      "name": "mermaid-cli",
+      "source": "./plugins/mermaid-cli",
+      "description": "Renders Mermaid diagrams as SVG, PNG or PDF with the global mmdc command"
     }
   ]
 }

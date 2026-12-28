@@ -1,0 +1,7 @@
+{
+  "name": "mermaid-cli",
+  "version": "0.1.0",
+  "description": "Renders Mermaid diagrams as SVG, PNG or PDF with the global mmdc command",
+  "author": { "name": "notHide" },
+  "repository": "https://github.com/notHide/claude-plugins"
+}

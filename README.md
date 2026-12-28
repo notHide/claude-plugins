@@ -6,6 +6,7 @@ notHide's Claude Code plugins, published as one marketplace. Each plugin lives i
 | --- | --- |
 | [usage-line](plugins/usage-line) | A row under the prompt: model, effort, context fill against the autocompact threshold, and the 5-hour and weekly limits with their reset countdowns |
 | [less-slop](plugins/less-slop) | Adds the rules in its `prompt.md` to the context of every session (`SessionStart` hook) and every subagent (`SubagentStart` hook, needs `jq`). It does not use `prompt.compose`, which the built-in sec-default mod skips on machines with managed settings. Edit `prompt.md` to change the rules |
+| [mermaid-cli](plugins/mermaid-cli) | Renders Mermaid diagrams as SVG, PNG or PDF with the global mmdc command |
 
 ## Install
 
@@ -14,6 +15,7 @@ In a Claude Code terminal session:
 ```
 /plugin install usage-line --marketplace notHide/claude-plugins
 /plugin install less-slop --marketplace notHide/claude-plugins
+/plugin install mermaid-cli --marketplace notHide/claude-plugins
 ```
 
 Answer `y` to add the marketplace, then pick the user scope. Each plugin is active at once and in every later session. less-slop adds its rules when a session starts, resumes, is cleared or compacts, so an open session gets them at the next of those.
@@ -24,6 +26,7 @@ Or from a shell:
 claude plugin marketplace add notHide/claude-plugins
 claude plugin install usage-line@notHide
 claude plugin install less-slop@notHide
+claude plugin install mermaid-cli@notHide
 ```
 
 ## Update
@@ -32,9 +35,25 @@ claude plugin install less-slop@notHide
 claude plugin marketplace update notHide
 claude plugin update usage-line@notHide
 claude plugin update less-slop@notHide
+claude plugin update mermaid-cli@notHide
 ```
 
 Then run `/reload-plugins` in an open session.
+
+## mermaid-cli
+
+The installed skill is `mermaid-cli:mermaid-cli`. Claude Code uses it by default for every diagram type Mermaid CLI supports. It skips the skill only when you explicitly ask it to.
+
+Install Node.js, then install the global `mmdc` command with `npm install -g @mermaid-js/mermaid-cli@12.2.0`.
+
+The script reads `{"layout":"elk","look":"neo","theme":"redux-color"}` from `config.json`. Only `mindmap` uses `tidy-tree` for the layout. It keeps `neo` and `redux-color`.
+
+Run this from the repository root with both filenames unused.
+
+```sh
+printf '%s\n' 'flowchart LR' '  A[Request] --> B[Response]' > example.mmd
+plugins/mermaid-cli/skills/mermaid-cli/scripts/render.sh example.mmd example.svg
+```
 
 ## Develop
 
